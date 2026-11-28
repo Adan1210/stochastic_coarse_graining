@@ -8,6 +8,7 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
+from matplotlib import patheffects
 
 # Rows and columns follow the manuscript basis |0>, |1>, |2>.
 ENTRY_LABELS = {
@@ -31,22 +32,31 @@ def generate(destination):
         for projector in sectors
     )
     intra, inter = pinched - uniform, rho - pinched
+    # Match the fills and diagonal hatching of the original TikZ schematic.
+    # Classify the sum by its surviving entries so a cancellation stays blank.
+    blue, yellow, orange = "#008CF0", "#F5E682", "#FFA500"
+    red, purple, green = "#D21E1E", "#A01EAA", "#87BE9C"
+    sum_fills = np.where(inter != 0, orange, np.where(intra != 0, green, blue))
+    sum_stripes = np.where(intra != 0, purple, "")
     panels = [
-        (rho, r"$\rho_0$", "#DFE6ED"),
-        (uniform, r"$\mathcal{T}_F(\rho_0)$", "#DFE6ED"),
-        (intra, r"$I_F(\rho_0)$", "#BEE5D8"),
-        (inter, r"$C_F(\rho_0)$", "#F7D9B5"),
+        (rho, r"$\rho_0$", sum_fills, sum_stripes),
+        (uniform, r"$\mathcal{T}_F(\rho_0)$", blue, ""),
+        (intra, r"$I_F(\rho_0)$", yellow, red),
+        (inter, r"$C_F(\rho_0)$", orange, ""),
     ]
     style = {
         "font.family": "DejaVu Sans",
         "mathtext.fontset": "stix",
         "pdf.fonttype": 42,
+        "hatch.linewidth": 0.95,
     }
     with plt.rc_context(style):
         fig, axes = plt.subplots(1, 4, figsize=(8, 2.07))
         fig.subplots_adjust(left=0.056, right=0.994, bottom=0.16, top=0.78, wspace=0.25)
         ticks = [r"$|0\rangle$", r"$|1\rangle$", r"$|2\rangle$"]
-        for ax, (matrix, title, color) in zip(axes, panels):
+        for ax, (matrix, title, fills, stripes) in zip(axes, panels):
+            fills = np.broadcast_to(fills, matrix.shape)
+            stripes = np.broadcast_to(stripes, matrix.shape)
             ax.set(xlim=(-0.5, 2.5), ylim=(2.5, -0.5), aspect="equal")
             ax.set_title(title, fontsize=15, pad=6)
             ax.set_xticks(range(3), ticks)
@@ -54,16 +64,30 @@ def generate(destination):
             ax.tick_params(length=0, pad=3)
             for row, col in np.ndindex(matrix.shape):
                 value = matrix[row, col].round(12)
+                fill = fills[row, col] if value else "white"
+                stripe = stripes[row, col] if value else ""
                 ax.add_patch(
                     Rectangle(
                         (col - 0.5, row - 0.5),
                         1,
                         1,
-                        facecolor=color if value else "white",
+                        facecolor=fill,
                         edgecolor="#D9E0E3",
                         linewidth=0.6,
                     )
                 )
+                if stripe:
+                    ax.add_patch(
+                        Rectangle(
+                            (col - 0.5, row - 0.5),
+                            1,
+                            1,
+                            facecolor="none",
+                            edgecolor=stripe,
+                            linewidth=0,
+                            hatch="///",
+                        )
+                    )
                 ax.text(
                     col,
                     row,
@@ -71,7 +95,12 @@ def generate(destination):
                     ha="center",
                     va="center",
                     fontsize=13 if value else 10,
-                    color="#17323B" if value else "#88969A",
+                    color="#10212D" if value else "#88969A",
+                    path_effects=(
+                        [patheffects.withStroke(linewidth=2.5, foreground=fill)]
+                        if stripe
+                        else []
+                    ),
                 )
             ax.axvline(1.5, color="#394B52", lw=1.35)
             ax.axhline(1.5, color="#394B52", lw=1.35)
