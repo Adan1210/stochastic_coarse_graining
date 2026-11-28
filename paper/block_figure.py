@@ -1,108 +1,79 @@
-"""Figure 1: a coherent ten-level preparation in two rank-five sectors."""
+"""Render the manuscript's block-decomposition schematic from its vector geometry."""
 
 from pathlib import Path
 
 import matplotlib
-import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Patch, Rectangle
+from matplotlib.colors import to_rgb
+from matplotlib.patches import Circle, Rectangle
 
 
-def preparation_matrices():
-    """Return the four complex operators before converting entries to colors."""
-    # A pi/4 pulse between two normalized, orthogonal sector modes |a>, |b>
-    # prepares (|a> - i|b>)/sqrt(2). The B envelope mirrors the A envelope.
-    weights = np.arange(1, 6, dtype=float)
-    state = np.concatenate((weights, -1j * weights[::-1]))
-    state /= np.linalg.norm(state)
-    rho = np.outer(state, state.conj())
-
-    sector_ids = np.repeat([0, 1], len(weights))
-    pinched = np.where(sector_ids[:, None] == sector_ids[None, :], rho, 0)
-    populations = np.bincount(sector_ids, weights=rho.diagonal().real)
-    per_level = populations / np.bincount(sector_ids)
-    uniform = np.diag(per_level[sector_ids])
-    return rho, uniform, pinched - uniform, rho - pinched
+BLUE = "#008cf0"
+YELLOW = "#f5e682"
+ORANGE = "#ff8000"
+RED = "#d21e1e"
+PURPLE = "#a01eaa"
+# The original drawing overlays 55% yellow on blue in the diagonal blocks.
+OVERLAP = tuple(0.45 * b + 0.55 * y for b, y in zip(to_rgb(BLUE), to_rgb(YELLOW)))
 
 
-# RGB triplets and overlap fraction from the original schematic.
-BLUE = np.array([0, 140, 240]) / 255
-YELLOW = np.array([245, 230, 130]) / 255
-ORANGE = np.array([255, 128, 0]) / 255
-RED_HATCH = "#d21e1e"
-PURPLE_HATCH = "#a01eaa"
-INTRA_FRACTION = 0.55
+def draw_block(ax, x, fill, stripes=None):
+    for offset in (-0.7, -0.5, 0.5, 0.7):
+        ax.add_patch(Circle((x + offset, -offset), 0.04, color=fill, linewidth=0))
+    block = Rectangle((x - 0.3, -0.3), 0.6, 0.6, facecolor=fill, linewidth=0)
+    ax.add_patch(block)
+    if stripes:
+        for step in range(-3, 4):
+            offset = 0.15 * step
+            line, = ax.plot([x - 0.8, x + 0.8], [-0.8 + offset, 0.8 + offset],
+                            color=stripes, linewidth=0.9)
+            line.set_clip_path(block)
 
 
-def tint(operator, color, limit):
-    """Color nonzero entries by modulus, with white reserved for zero."""
-    magnitude = np.abs(operator)
-    opacity = np.where(magnitude > 0, 0.18 + 0.82 * magnitude / limit, 0)
-    return 1 - opacity[..., None] * (1 - color)
+def draw_intersector_blocks(ax, x):
+    for dx, dy in ((0.6, 0.4), (-1.0, -0.8)):
+        ax.add_patch(Rectangle((x + dx, dy), 0.4, 0.4, facecolor=ORANGE, linewidth=0))
 
 
 def generate(destination):
-    rho, uniform, intra, inter = preparation_matrices()
-    np.testing.assert_allclose(rho, uniform + intra + inter, atol=1e-15)
-    terms = (uniform, intra, inter)
-    limit = max(np.abs(term).max() for term in terms)
-    uniform_rgb, intra_rgb, inter_rgb = [
-        tint(term, color, limit) for term, color in zip(terms, (BLUE, YELLOW, ORANGE))
-    ]
+    # Coordinates are in cm, following the original bracketed schematic.
+    with plt.rc_context({"mathtext.fontset": "cm", "pdf.fonttype": 42}):
+        fig = plt.figure(figsize=(16.05 / 2.54, 4.15 / 2.54))
+        ax = fig.add_axes([0, 0, 1, 1], xlim=(-2.76, 13.29), ylim=(-2.27, 1.88))
+        ax.set_aspect("equal")
+        ax.set_axis_off()
+        centers = (0, 3.8, 7.6, 11.4)
+        for x in centers:
+            for side in (-1, 1):
+                inner, outer = x + side * 1.25, x + side * 1.35
+                ax.plot([inner, outer, outer, inner], [1.2, 1.2, -1.2, -1.2],
+                        color="black", linewidth=0.8, solid_joinstyle="miter",
+                        solid_capstyle="butt")
 
-    # The inter-sector term occupies separate blocks. Only T and I overlap.
-    has_uniform, has_intra, has_inter = (term != 0 for term in terms)
-    overlap = has_uniform & has_intra
-    composite = np.ones_like(uniform_rgb)
-    composite[has_uniform] = uniform_rgb[has_uniform]
-    composite[has_intra] = intra_rgb[has_intra]
-    composite[has_inter] = inter_rgb[has_inter]
-    composite[overlap] = (
-        (1 - INTRA_FRACTION) * uniform_rgb[overlap] + INTRA_FRACTION * intra_rgb[overlap]
-    )
+        draw_block(ax, centers[0], OVERLAP, PURPLE)
+        draw_intersector_blocks(ax, centers[0])
+        draw_block(ax, centers[1], BLUE)
+        draw_block(ax, centers[2], YELLOW, RED)
+        draw_intersector_blocks(ax, centers[3])
 
-    panels = (
-        (r"$\rho_0$", composite, has_intra, overlap),
-        (r"$\mathcal{T}_F(\rho_0)$", uniform_rgb, None, None),
-        (r"$I_F(\rho_0)$", intra_rgb, has_intra, None),
-        (r"$C_F(\rho_0)$", inter_rgb, None, None),
-    )
-    hatch = "///"
-    with plt.rc_context({"mathtext.fontset": "stix", "pdf.fonttype": 42, "hatch.linewidth": 0.5}):
-        fig, axes = plt.subplots(1, 4, figsize=(8.2, 2.45))
-        fig.subplots_adjust(left=0.015, right=0.985, top=0.84, bottom=0.21, wspace=0.2)
-        for ax, (title, colors, stripes, mixed) in zip(axes, panels):
-            ax.imshow(colors, interpolation="nearest", origin="upper")
-            if stripes is not None:
-                for row, col in np.argwhere(stripes):
-                    ink = PURPLE_HATCH if mixed is not None and mixed[row, col] else RED_HATCH
-                    ax.add_patch(Rectangle(
-                        (col - 0.5, row - 0.5), 1, 1, facecolor="none",
-                        edgecolor=ink, hatch=hatch, linewidth=0,
-                    ))
-            ax.set(xticks=[], yticks=[])
-            ax.set_title(title, fontsize=15, pad=5)
-            ax.axhline(4.5, color="0.22", lw=0.85)
-            ax.axvline(4.5, color="0.22", lw=0.85)
-
-        for left, right, symbol in zip(axes[:-1], axes[1:], ("=", "+", "+")):
-            a, b = left.get_position(), right.get_position()
-            fig.text((a.x1 + b.x0) / 2, (a.y0 + a.y1) / 2, symbol,
-                     fontsize=14, ha="center", va="center")
-        overlap_color = (1 - INTRA_FRACTION) * BLUE + INTRA_FRACTION * YELLOW
-        handles = [
-            Patch(facecolor=BLUE, label="Block-uniform"),
-            Patch(facecolor=YELLOW, edgecolor=RED_HATCH, linewidth=0, hatch=hatch, label="Intra-sector"),
-            Patch(facecolor=ORANGE, label="Inter-sector"),
-            Patch(facecolor=overlap_color, edgecolor=PURPLE_HATCH, linewidth=0,
-                  hatch=hatch, label=r"Overlap $\mathcal{T}_F$ and $I_F$"),
-        ]
-        fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
-                   fontsize=9, handlelength=1.55, columnspacing=1.6)
-        fig.savefig(destination, dpi=240, bbox_inches="tight", pad_inches=0.05,
-                    metadata={"CreationDate": None})
+        titles = (r"$\mathcal{T}_F(\rho_0)$", r"$I_F(\rho_0)$", r"$C_F(\rho_0)$")
+        for x, title in zip(centers[1:], titles):
+            ax.text(x, 1.50, title, ha="center", va="center", fontsize=11)
+        for x, symbol in ((-2.33, r"$\rho_0$"), (-1.75, "$=$"), (1.9, "$=$"),
+                          (5.7, "$+$"), (9.5, "$+$")):
+            ax.text(x, 0, symbol, ha="center", va="center", fontsize=11)
+        labels = (
+            (r"$F_\ell\rho_0 F_\ell$", r"$F_\ell\rho_0 F_m,\ \ell\ne m$"),
+            (r"$p_\ell E_\ell$", r"$E_\ell=F_\ell/d_\ell$"),
+            (r"$F_\ell\rho_0 F_\ell-p_\ell E_\ell$",),
+            (r"$F_\ell\rho_0 F_m,\ \ell\ne m$",),
+        )
+        for x, lines in zip(centers, labels):
+            for n, label in enumerate(lines):
+                ax.text(x, -1.56 - 0.41 * n, label, ha="center", va="center", fontsize=9.5)
+        fig.savefig(destination, metadata={"CreationDate": None})
         plt.close(fig)
 
 
