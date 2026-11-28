@@ -22,7 +22,13 @@ latexmk -pdf main_arxiv.tex
 
 All graphic paths are relative to `main_arxiv.tex`. The manuscript reads `figures/paper_results.tex` and `figures/size_table.tex` for its sampled quantities and size table. Copying the directory and recompiling updates the figures, captions and numerical text together. You can replace the same directory in Overleaf and select pdfLaTeX.
 
-To regenerate Figure 1 alone from the repository root after setting up the Python environment:
+To regenerate **only Figure 1** using the latest generator on GitHub, run this from the repository root on the production server (with its existing Python environment).
+
+```bash
+git fetch origin main && git show FETCH_HEAD:paper/block_figure.py | .venv/bin/python -
+```
+
+The command writes `figures/fig01_block_decomposition.pdf`. To reproduce the exact edition in an already checked-out revision, use its local generator instead.
 
 ```bash
 .venv/bin/python paper/block_figure.py
