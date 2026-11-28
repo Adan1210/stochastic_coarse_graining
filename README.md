@@ -32,7 +32,7 @@ To regenerate Figure 1 alone from the repository root after setting up the Pytho
 
 | Manuscript | Files in `figures/` | Calculation and numerical source |
 |---|---|---|
-| Fig. 1 | `fig01_block_decomposition.pdf` | Three-level preparation at g t_p = π/4, with blue block-uniform entries, red hatching on yellow for the intra-sector imbalance, and orange inter-sector coherence. Purple hatching on green in the total state marks a surviving overlap. Every nonzero cell uses the same dot pattern. The printed entries give the matrix elements, including their signs and phases. Exact matrices in `paper/block_figure.py` |
+| Fig. 1 | `fig01_block_decomposition.pdf` | Two rank-five sectors coupled by a π/4 preparation pulse. The state in level order 0–9 is (1, 2, 3, 4, 5, −5i, −4i, −3i, −2i, −i)/√110. All four matrices share one blue–white–red scale. Each diagonal entry retains its sign, and each off-diagonal entry is shown by its modulus. The decomposition uses the full complex operators in [paper/block_figure.py](paper/block_figure.py). |
 | Figs. 2–6 | `fig02_down.pdf` to `fig06_w.pdf` | Dense N=8 unitary evolution for five preparations, Jt=0 to 100 with step 0.1. Source time series in `data/small/magnetization.csv` |
 | Figs. 7–9 | `fig07_neel_intra.pdf` to `fig09_w_intra.pdf` | Magnetization-weighted structural error from the same series |
 | Figs. 10–11 | `fig10_central_column.pdf`, `fig11_entrywise_rmse.pdf` | N=20, m=10, Jt=1. Ordered raw probabilities, reference column, disjoint pairs, standard deviations and validation results in `data/benchmark/` |
