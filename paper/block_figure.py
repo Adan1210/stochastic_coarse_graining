@@ -34,8 +34,17 @@ def generate(destination):
     intra, inter = pinched - uniform, rho - pinched
     # Match the fills and diagonal hatching of the original TikZ schematic.
     # Classify the sum by its surviving entries so a cancellation stays blank.
-    blue, yellow, orange = "#008CF0", "#F5E682", "#FFA500"
-    red, purple, green = "#D21E1E", "#A01EAA", "#87BE9C"
+    blue, yellow, orange = "#8CC9ED", "#F8E8A0", "#FFC16F"
+    red, purple, green = "#AF3F31", "#85418C", "#ACD6B2"
+    grain_ink = {
+        blue: "#2474A5", yellow: "#BFA650", orange: "#C5661D", green: "#629C74",
+    }
+    # Reuse one stipple in every occupied cell. Its density carries no data.
+    rng = np.random.default_rng(17)
+    grid = np.linspace(-0.44, 0.44, 8)
+    dots = np.stack(np.meshgrid(grid, grid), axis=-1).reshape(-1, 2)
+    dots += rng.uniform(-0.032, 0.032, dots.shape)
+    dot_area = rng.uniform(0.7, 2.3, len(dots))
     sum_fills = np.where(inter != 0, orange, np.where(intra != 0, green, blue))
     sum_stripes = np.where(intra != 0, purple, "")
     panels = [
@@ -48,7 +57,7 @@ def generate(destination):
         "font.family": "DejaVu Sans",
         "mathtext.fontset": "stix",
         "pdf.fonttype": 42,
-        "hatch.linewidth": 0.95,
+        "hatch.linewidth": 0.75,
     }
     with plt.rc_context(style):
         fig, axes = plt.subplots(1, 4, figsize=(8, 2.07))
@@ -76,6 +85,11 @@ def generate(destination):
                         linewidth=0.6,
                     )
                 )
+                if value:
+                    ax.scatter(
+                        col + dots[:, 0], row + dots[:, 1],
+                        s=dot_area, c=grain_ink[fill], linewidths=0, zorder=1.5,
+                    )
                 if stripe:
                     ax.add_patch(
                         Rectangle(
@@ -86,6 +100,7 @@ def generate(destination):
                             edgecolor=stripe,
                             linewidth=0,
                             hatch="///",
+                            zorder=1.7,
                         )
                     )
                 ax.text(
@@ -98,7 +113,7 @@ def generate(destination):
                     color="#10212D" if value else "#88969A",
                     path_effects=(
                         [patheffects.withStroke(linewidth=2.5, foreground=fill)]
-                        if stripe
+                        if value
                         else []
                     ),
                 )

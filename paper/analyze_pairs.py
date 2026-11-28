@@ -193,7 +193,8 @@ def analyze(directory, out, n, k, seed, chunk, historical=None):
         ylabel=r"RMSE ($10^{-4}$)",
         xticks=np.arange(0, n + 1, 2),
     )
-    ax.legend(frameon=False, fontsize=8)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=3,
+              frameon=False, fontsize=7, handlelength=1.6, columnspacing=0.9)
     fig.savefig(out / "entrywise_rmse.pdf")
     plt.close(fig)
     return result

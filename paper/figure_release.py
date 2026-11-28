@@ -41,8 +41,8 @@ FIGURES = (
 )
 
 
-def sci(x):
-    mantissa, exponent = f"{x:.2e}".split("e")
+def sci(x, decimal_places=2):
+    mantissa, exponent = f"{x:.{decimal_places}e}".split("e")
     return rf"{mantissa}\times10^{{{int(exponent)}}}"
 
 
@@ -56,10 +56,11 @@ def tex_results(r):
         "NReference": str(k),
         "NPairs": str(k // 2),
         "ReferenceBound": sci(1 / (2 * math.sqrt(k * (dim + 1)))),
-        "PairMedian": sci(r["median_tv"]),
-        "SelectedTV": sci(r["selected_tv"]),
-        "BenchmarkOrigin": rf"The {description} ensemble displayed here contains {k} trajectories. The selected pair has one-based index {r['selected_pair']}.",
-        "BenchmarkChecks": rf"For the displayed {description} ensemble, propagation at $r=45$ and tolerance $10^{{-12}}$ on input IDs {ids} gave a maximum absolute entrywise change of approximately ${sci(max(c['check_max_entry'] for c in checks))}$ and a maximum total-variation change of approximately ${sci(max(c['check_tv'] for c in checks))}$. The largest empirical two-sample entrywise RMSE was ${sci(r['empirical_peak_rmse'])}$, and the largest probability-sum defect over all {k} trajectories was ${sci(r['maximum_normalization_error'])}$.",
+        "PairMedian": sci(r["median_tv"], 4),
+        "SelectedTV": sci(r["selected_tv"], 4),
+        "PeakPairRMSE": sci(r["empirical_peak_rmse"]),
+        "BenchmarkOrigin": rf"The {description} ensemble displayed here contains {k} trajectories. Pair {r['selected_pair']} comprises inputs {2*r['selected_pair']-1} and {2*r['selected_pair']} (one-based indices).",
+        "BenchmarkChecks": rf"For the displayed {description} ensemble, propagation at $r=45$ and tolerance $10^{{-12}}$ on input IDs {ids} gave a maximum absolute entrywise change of approximately ${sci(max(c['check_max_entry'] for c in checks))}$ and a maximum total-variation change of approximately ${sci(max(c['check_tv'] for c in checks))}$. The largest empirical two-sample entrywise RMSE was ${sci(r['empirical_peak_rmse'])}$, and the largest absolute probability-sum defect over all {k} trajectories was ${sci(r['maximum_normalization_error'])}$.",
         "BenchmarkFiles": rf"The figure archive contains the {k} ordered readout vectors behind Figs.~\ref{{fig:Neel_K2_column_residual}} and~\ref{{fig:Neel_K2_RMSE}}, their seeds and solver diagnostics, all {k // 2} pair distances, and the selected-input comparisons. Both figures use the sample standard deviation with divisor $N_{{\mathrm{{pair}}}}-1$.",
         "FigurePreset": description,
     }

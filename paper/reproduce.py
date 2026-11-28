@@ -135,9 +135,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument(
         "mode",
-        choices=("small", "smoke", "n20", "all", "independent", "validation"),
+        choices=("small", "smoke", "n20", "all", "independent", "validation", "replot"),
     )
     p.add_argument("--out", type=Path)
+    p.add_argument(
+        "--input",
+        type=Path,
+        help="Directory with run.json and trajectories.csv for replot",
+    )
     p.add_argument(
         "--samples", type=int, default=8192, help="Even sample count for n20, minimum 4"
     )
@@ -177,6 +182,21 @@ def main():
             small(out)
         elif args.mode == "validation":
             sample_run(args, out, 20, 8192, validation_only=True)
+        elif args.mode == "replot":
+            from analyze_pairs import analyze
+
+            if not args.input:
+                p.error("replot requires --input RUN_DIRECTORY")
+            params = json.loads((args.input / "run.json").read_text())
+            analyze(
+                args.input / "trajectories.csv",
+                out,
+                params["n"],
+                params["k"],
+                params["seed"],
+                params["chunk"],
+                CODE / "log",
+            )
         elif args.mode == "independent":
             import krylov_check
 
