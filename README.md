@@ -22,11 +22,17 @@ latexmk -pdf main_arxiv.tex
 
 All graphic paths are relative to `main_arxiv.tex`. The manuscript reads `figures/paper_results.tex` and `figures/size_table.tex` for its sampled quantities and size table. Copying the directory and recompiling updates the figures, captions and numerical text together. You can replace the same directory in Overleaf and select pdfLaTeX.
 
+To regenerate Figure 1 alone from the repository root after setting up the Python environment:
+
+```bash
+.venv/bin/python paper/block_figure.py
+```
+
 ## Figure map
 
 | Manuscript | Files in `figures/` | Calculation and numerical source |
 |---|---|---|
-| Fig. 1 | `fig01_block_decomposition.pdf` | Block-uniform, intra-sector and inter-sector parts of a four-level pure state. Exact matrices in `paper/block_figure.py` |
+| Fig. 1 | `fig01_block_decomposition.pdf` | Three-level preparation at g t_p = π/4, with a population imbalance within sector A and coherence between sectors A and B. Exact matrices in `paper/block_figure.py` |
 | Figs. 2–6 | `fig02_down.pdf` to `fig06_w.pdf` | Dense N=8 unitary evolution for five preparations, Jt=0 to 100 with step 0.1. Source time series in `data/small/magnetization.csv` |
 | Figs. 7–9 | `fig07_neel_intra.pdf` to `fig09_w_intra.pdf` | Magnetization-weighted structural error from the same series |
 | Figs. 10–11 | `fig10_central_column.pdf`, `fig11_entrywise_rmse.pdf` | N=20, m=10, Jt=1. Ordered raw probabilities, reference column, disjoint pairs, standard deviations and validation results in `data/benchmark/` |
