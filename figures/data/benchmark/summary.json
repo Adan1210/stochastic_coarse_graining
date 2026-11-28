@@ -1,0 +1,46 @@
+{
+  "N": 20,
+  "K": 8192,
+  "seed": 1234,
+  "pair_count": 4096,
+  "median_tv": 0.0008261331844160742,
+  "selected_tv": 0.0008263108781868193,
+  "selected_pair": 1203,
+  "maximum_normalization_error": 9.43689570931383e-12,
+  "empirical_peak_rmse": 0.00028285186771817214,
+  "uniform_bound": 0.0008225353196640945,
+  "checked": [
+    {
+      "sample_id": 1,
+      "seed": 1235,
+      "check_max_entry": 1.0804412919895867e-12,
+      "check_tv": 3.019331376906618e-12
+    },
+    {
+      "sample_id": 2048,
+      "seed": 3282,
+      "check_max_entry": 1.4866718966999315e-12,
+      "check_tv": 3.5904089781700906e-12
+    },
+    {
+      "sample_id": 4096,
+      "seed": 5330,
+      "check_max_entry": 1.6629475574347907e-12,
+      "check_tv": 3.7841882389486195e-12
+    },
+    {
+      "sample_id": 6144,
+      "seed": 7378,
+      "check_max_entry": 1.367267410401496e-12,
+      "check_tv": 3.257711719686347e-12
+    },
+    {
+      "sample_id": 8192,
+      "seed": 9426,
+      "check_max_entry": 9.8834829209693e-13,
+      "check_tv": 2.3935882670850467e-12
+    }
+  ],
+  "max_abs_vs_archived_K32_column": 0.00013050083010276992,
+  "max_abs_vs_archived_K8192_column": 6.747483944330446e-06
+}

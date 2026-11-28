@@ -1,0 +1,13 @@
+{
+  "polarized_max_l1": 0.0,
+  "max_expm_difference": 1.354472090042691e-14,
+  "max_decomposition_difference": 1.1102230246251565e-16,
+  "forbidden_component_max": 2.185751579730777e-16,
+  "historical_W_differences": {
+    "magnetization_exact": 4.485994908876023e-14,
+    "magnetization_stochastic": 2.225997164373439e-14,
+    "magnetization_stochastic_fluct": 5.954958748333183e-14,
+    "W_intra": 5.00155472593633e-14,
+    "W_inter": 3.8055496254241206e-17
+  }
+}

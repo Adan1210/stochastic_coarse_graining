@@ -1,0 +1,11 @@
+.venv/
+runs/
+__pycache__/
+*.pyc
+.DS_Store
+.release.lock
+.run.lock
+.previous-figures/
+.figure-release-*/
+.ruff_cache/
+*.log

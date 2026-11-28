@@ -1,0 +1,20 @@
+{
+  "n": 20,
+  "k": 8192,
+  "seed": 1234,
+  "chunk": 16,
+  "threads": 4,
+  "julia": "julia version 1.12.7",
+  "time": 1,
+  "krylov_dimension": 30,
+  "tolerance": 1e-09,
+  "check_dimension": 45,
+  "check_tolerance": 1e-12,
+  "upstream_commit": "aad79b58eed7f6ea6dcb70b7ce27006ab464fd28",
+  "sources": {
+    "benchmark.jl": "af7e522555664fb042af9c5c167d3175d667d3f31cf1e1c541e9213f705febb3",
+    "julia/Manifest.toml": "035d621645cd3dfede83418e2e0bee08ae280a0ba1adfb0da04191f5abd26e9f",
+    "julia/Project.toml": "610515ef8198507b154742439763ba812a879bf68c98d60a98dd4df602c52468",
+    "julia/ising.jl": "811900db01a8bf558aca3bb80f26b0d71cacee1f81c23060f496cf5c4b0558f3"
+  }
+}

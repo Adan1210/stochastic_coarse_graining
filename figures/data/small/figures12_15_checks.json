@@ -1,0 +1,24 @@
+{
+  "seed": 27112026,
+  "dimension": 256,
+  "dt": 0.01,
+  "eigenvalue_minimum_spacing": 1.3663618197767846e-05,
+  "max_identity_or_normalization_error": 1.4654943925052066e-14,
+  "bounds": [
+    0.9857142857142858,
+    0.5,
+    0.875
+  ],
+  "plateaus": [
+    0.20507758561599235,
+    0.008729558366089749,
+    0.06892056286726667
+  ],
+  "TV_at_zero": [
+    1.11022302462658e-16,
+    1.5817861322226368e-29,
+    1.350976844766892e-29
+  ],
+  "quadrature_step_doubling_max_fig14": 0.0005691356373123651,
+  "quadrature_step_doubling_max_fig15": 0.0003262776005013013
+}
