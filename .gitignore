@@ -1,0 +1,10 @@
+# Checkpoints of a run in progress. reproduce.sh deletes the run after publishing gallery/.
+runs/
+gallery.previous/
+*.log
+
+# Local Matplotlib environment created by reproduce.sh from requirements.txt
+.venv/
+__pycache__/
+
+.DS_Store
