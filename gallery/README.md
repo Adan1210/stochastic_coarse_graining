@@ -32,6 +32,7 @@ Check every file byte by byte with `sha256sum -c SHA256SUMS` inside this folder.
 | Table III | [size_table.tex](size_table.tex) | 6, 8, 10, 12, 14, 16 | [exact.jl](../src/exact.jl), [controls.jl](../src/controls.jl), [tex.jl](../src/tex.jl) | [Distances](data/size_dependence.csv) · [Sector distributions](data/README.md#exact-diagonalization) |
 | Table IV | [Table_IV_Reflection.tex](Table_IV_Reflection.tex) | 6, 8, 10, 12, 14, 16 | [exact.jl](../src/exact.jl), [controls.jl](../src/controls.jl), [tex.jl](../src/tex.jl) | [Reflection](data/reflection_parity.csv) |
 | N=20 macros | [paper_results.tex](paper_results.tex) | 20 | [statistics.jl](../src/statistics.jl), [tex.jl](../src/tex.jl) | [Pairs](data/montecarlo/N20/pairs.csv) · [Half steps](data/montecarlo/N20/half_steps.csv) |
+| Every number quoted in the text | [paper_numbers.tex](paper_numbers.tex) | 6, 8, 10, 12, 14, 16; 20 | [numbers.jl](../src/numbers.jl) | [Data](data/) |
 | Text, Sec. *Static mismatch under temporal averaging*: distances at T=100 and step doubling | — | 8 | [small.jl](../src/small.jl) | [Néel](data/limit_neel.csv) · [GHZ](data/limit_ghz.csv) · [W](data/limit_w.csv) |
 | Text and App. *Domain-wall refinement for the Néel state*: representatives with q walls | — | 6, 8, 10, 12, 14 | [walls.jl](../src/walls.jl) | [Distances](data/domain_walls.csv) |
 

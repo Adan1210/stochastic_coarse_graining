@@ -95,6 +95,8 @@ else
     "$py" -c 'import matplotlib, sys; print(f"\nPython {sys.version.split()[0]}, Matplotlib {matplotlib.__version__}")' \
         >> "$SCG_OUTPUT/environment.txt"
 fi
+# Every number the manuscript quotes in its text, from the CSV files above.
+"${jl[@]}" src/numbers.jl
 "$py" src/plot.py
 "${jl[@]}" src/verify.jl
 "${jl[@]}" src/readme.jl

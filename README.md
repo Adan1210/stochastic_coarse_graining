@@ -49,6 +49,7 @@ The first run creates `.venv` with Matplotlib from [requirements.txt](requiremen
 | [small.jl](src/small.jl), [scaling.jl](src/scaling.jl), [controls.jl](src/controls.jl) | N=8 dynamics, Haar sampling and the paper tables |
 | [walls.jl](src/walls.jl) | Néel representatives with zero magnetization and a fixed number of domain walls, N=6–14 |
 | [tex.jl](src/tex.jl) | LaTeX tables and macros |
+| [numbers.jl](src/numbers.jl) | One LaTeX macro for every number the manuscript quotes in its text, read from the published CSV files |
 | [verify.jl](src/verify.jl), [tests.jl](src/tests.jl) | Consistency checks of the outputs and independent solver tests |
 | [plot.py](src/plot.py), [block_figure.py](src/block_figure.py) | Matplotlib rendering only |
 | [readme.jl](src/readme.jl), [provenance.jl](src/provenance.jl), [environment.jl](src/environment.jl) | Gallery READMEs, the values below and the environment record |
@@ -153,4 +154,4 @@ Each size uses 8192 trajectories seeded with Xoshiro(1234 + i). The pair SD is t
 
 ## Use in the manuscript
 
-Copy the PDF files and the `.tex` files of [gallery/](gallery/) into the `figures/` folder of the LaTeX project; the file names already match the `\includegraphics` commands: [paper_results.tex](gallery/paper_results.tex) holds the N=20 macros, [size_table.tex](gallery/size_table.tex) Table III and [Table_IV_Reflection.tex](gallery/Table_IV_Reflection.tex) Table IV. The method description should state Chebyshev propagation and Haar sampling in Julia.
+Copy the PDF files and the `.tex` files of [gallery/](gallery/) into the `figures/` folder of the LaTeX project; the file names already match the `\includegraphics` commands: [paper_results.tex](gallery/paper_results.tex) holds the N=20 macros, [size_table.tex](gallery/size_table.tex) Table III and [Table_IV_Reflection.tex](gallery/Table_IV_Reflection.tex) Table IV and [paper_numbers.tex](gallery/paper_numbers.tex) every number quoted in the text (load it with `\input{figures/paper_numbers.tex}`), so no value is typed by hand. The method description should state Chebyshev propagation and Haar sampling in Julia.

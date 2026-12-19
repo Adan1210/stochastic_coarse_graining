@@ -76,7 +76,7 @@ function sample!(buf,host,sites,coeff,id,check)
     coeff .*= inv(norm(coeff))
     host[sites] = coeff
     psi=GPU ? CUDA.CuArray(host) : host
-    y,degree,tail=propagate!(buf,psi,1.0,1e-13)
+    y,degree,tail=propagate!(buf,psi,1.0,CHEB_TOL)
     p=readout(y,n)
     probcheck(p)
     entry,dist=NaN,NaN

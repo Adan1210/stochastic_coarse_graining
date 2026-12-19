@@ -3,7 +3,7 @@ function pair_statistics(rows,n,dest,texdir)
     k = size(rows,1)
     @assert iseven(k) && k>=4 && size(rows,2)==n+9
     @assert rows[:,1]==1:k && rows[:,2]==(SEED+1):(SEED+k)
-    @assert all(x->0<=x<1e-13,rows[:,4])
+    @assert all(x->0<=x<CHEB_TOL,rows[:,4])
     @assert all(x->0<=x<1e-9,rows[:,5])
     @assert all(==(1),rows[[1,cld(k,4),cld(k,2),cld(3k,4),k],6])
     @assert all(x->0<=x<1e-9,rows[rows[:,6].==1,7:8])

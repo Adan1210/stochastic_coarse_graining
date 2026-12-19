@@ -55,7 +55,7 @@ function small()
     s_T = S_T*weights
     foreach(probcheck,eachcol(p_T))
     foreach(probcheck,eachcol(s_T))
-    rng = Xoshiro(27112026)
+    rng = Xoshiro(HAAR_SEED)
     C = [covariances(rng,m) for m in d]
     times = collect(0:0.01:100)
     sample = 1:10:length(times)

@@ -46,7 +46,7 @@ function scaling(H,ids)
     effects = [U[g,:]'*U[g,:] for g in ids]
     truth = real.(tr.(effects))/8
     variance = (sum(A->sum(abs2,A),effects)/8-sum(abs2,truth))/9
-    rng = Xoshiro(27112027)
+    rng = Xoshiro(REPLICA_SEED)
     errors = zeros(256,3)
     for i in axes(errors,1)
         for (j,C) in enumerate(covariances(rng,8))

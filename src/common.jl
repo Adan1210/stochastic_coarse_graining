@@ -1,7 +1,10 @@
 using LinearAlgebra, Random, SHA, Printf, Statistics
 const G = (5 + sqrt(5.0))/8
 const H0 = (1 + sqrt(5.0))/4
-const SEED = 1234
+const SEED = 1234            # Monte Carlo trajectory i uses Xoshiro(SEED + i)
+const HAAR_SEED = 27112026   # nested Haar ensembles at N=8 (Figs. 7 and 8)
+const REPLICA_SEED = 27112027  # 256 independent Haar replicas at N=8, t=1
+const CHEB_TOL = 1e-13       # bound on the omitted Chebyshev tail
 
 # Every size and sample count of the study. SCG_MODE=smoke runs a quick check.
 const MODE = get(ENV,"SCG_MODE","full")

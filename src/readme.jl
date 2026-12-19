@@ -60,6 +60,8 @@ Check every file byte by byte with `sha256sum -c SHA256SUMS` inside this folder.
             links([("Reflection","data/reflection_parity.csv")])," |")
     println(io,"| N=$PAPER_N macros | [paper_results.tex](paper_results.tex) | $PAPER_N | $(code("statistics.jl","tex.jl")) | ",
             links([("Pairs","$MCDIR/pairs.csv"),("Half steps","$MCDIR/half_steps.csv")])," |")
+    println(io,"| Every number quoted in the text | [paper_numbers.tex](paper_numbers.tex) | $(sizes(EXACT_SIZES)); $PAPER_N | $(code("numbers.jl")) | ",
+            links([("Data","data/")])," |")
     println(io,"| Text, Sec. *Static mismatch under temporal averaging*: distances at T=100 and step doubling | — | 8 | $(code("small.jl")) | ",
             links([(STATE[s],"data/limit_$s.csv") for s in ("neel","ghz","w")])," |")
     println(io,"| Text and App. *Domain-wall refinement for the Néel state*: representatives with q walls | — | $(sizes(WALL_SIZES)) | $(code("walls.jl")) | ",

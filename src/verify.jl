@@ -81,6 +81,8 @@ for name in ("Table_IV_Reflection.tex","size_table.tex")
     @assert filesize(joinpath(OUT,name))>100
 end
 @assert occursin("Chebyshev",read(joinpath(OUT,"paper_results.tex"),String))
+numbers = read(joinpath(OUT,"paper_numbers.tex"),String)
+@assert count("\\newcommand",numbers)>=60 && occursin("\\newcommand{\\UniformBoundTwo}",numbers)
 estimate = readcsv("equilibration_N8")
 windows = readcsv("gap_windows")
 @assert estimate[7:9]==windows[argmin(windows[:,3]),:]
