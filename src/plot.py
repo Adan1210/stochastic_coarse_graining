@@ -54,8 +54,10 @@ def legend(ax, n):
 
 
 def small(dest):
+    """N=8 figures. File names follow the manuscript numbering (Fig. 2a ... Fig. 9c)."""
     save(block_figure.draw(), dest, "fig01_block_decomposition")
-    for i, state in enumerate(STATES, 2):
+    errors = iter("abc")
+    for i, (panel, state) in enumerate(zip("abcde", STATES), 2):
         a = read(DATA / f"{state}.csv")
         fig, ax = frame(r"$t$", r"$\langle M_z\rangle$")
         ax.plot(a["t"], a["exact"], color="black", label="Exact")
@@ -63,17 +65,17 @@ def small(dest):
         if i >= 4:
             ax.plot(a["t"], a["corrected"], ":", color=RUST, label="Corrected")
         legend(ax, 3)
-        save(fig, dest, f"fig{i:02d}_{state}")
+        save(fig, dest, f"fig02{panel}_{state}")
         if i >= 4:
             term = "inter" if state == "ghz" else "intra"
             fig, ax = frame(r"$t$", rf"$\sum_\ell\mu_\ell\varepsilon_\ell^{{\mathrm{{{term}}}}}(t)$")
             ax.plot(a["t"], a[term], color=BLUE)
-            save(fig, dest, f"fig{i+3:02d}_{state}_{term}")
+            save(fig, dest, f"fig03{next(errors)}_{state}_{term}")
 
     a = read(DATA / "haar.csv")
     for prefix, ylabel, name in (
-        ("F", r"$\|\widehat{S}^{(K)}-S\|_F/\|S\|_F$", "fig12_matrix_error"),
-        ("TV", r"$D_{\rm TV}(\widehat{p}^{(K)},p^{\rm s})$", "fig13_column_error"),
+        ("F", r"$\|\widehat{S}^{(K)}-S\|_F/\|S\|_F$", "fig07_matrix_error"),
+        ("TV", r"$D_{\rm TV}(\widehat{p}^{(K)},p^{\rm s})$", "fig08_column_error"),
     ):
         fig, ax = frame(r"$t$", ylabel, (6.3, 3.2))
         for k, color in zip((100, 1000, 10000), (BLUE, RUST, GREEN)):
@@ -86,8 +88,8 @@ def small(dest):
         a = read(DATA / f"average_{state}.csv")
         refs = read(DATA / f"limit_{state}.csv")
         for num, key, ref, title, ylabel in (
-            (14, "mean_TV", "bound", "Initial-state bound", r"$\langle D_{\rm TV}(p,p^{\rm s})\rangle_T$"),
-            (15, "TV_mean", "plateau", "Infinite-time limit", r"$D_{\rm TV}(\langle p^{\rm s}\rangle_T,p^\omega)$"),
+            ("09", "mean_TV", "bound", "Initial-state bound", r"$\langle D_{\rm TV}(p,p^{\rm s})\rangle_T$"),
+            ("04", "TV_mean", "plateau", "Infinite-time limit", r"$D_{\rm TV}(\langle p^{\rm s}\rangle_T,p^\omega)$"),
         ):
             fig, ax = frame(r"$T$", ylabel, (4.7, 3.15))
             ax.plot(a["T"], a[key], color=BLUE)
@@ -98,7 +100,7 @@ def small(dest):
             save(fig, dest, f"fig{num}{suffix}_{state}")
 
 
-def benchmark(dest, source, k, names=("fig10_central_column", "fig11_entrywise_rmse")):
+def benchmark(dest, source, k, names=("fig05_central_column", "fig06_entrywise_rmse")):
     a = read(source)
     ell = a["ell"]
     ticks = ell[::2]
@@ -118,7 +120,7 @@ def benchmark(dest, source, k, names=("fig10_central_column", "fig11_entrywise_r
     fig, ax = frame(r"Output sector $\ell$", "RMSE")
     ax.plot(ell, a["empirical_rmse"], "o-", ms=4, color=BLUE, label="Empirical RMSE")
     ax.plot(ell, a["plugin"], "s-", ms=4, color=RUST, label="Sector plug-in")
-    ax.plot(ell, a["uniform"], "--", color=GREEN, label="Uniform bound")
+    ax.plot(ell, a["uniform"], ":", color=GREEN, lw=1.4, label="Uniform bound")  # dotted, as in the caption
     ax.set_xticks(ticks)
     ax.ticklabel_format(axis="y", style="sci", scilimits=(0, 0))
     ax.margins(x=0.025)

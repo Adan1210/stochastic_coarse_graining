@@ -1,0 +1,61 @@
+mode=full backend=cuda BLAS=MKL
+Julia Version 1.13.5
+Commit f7631d18750 (2026-12-10 07:42 UTC)
+Build Info:
+  Official https://julialang.org release
+Platform Info:
+  OS: Linux (x86_64-linux-gnu)
+  CPU: 128 × Intel(R) Xeon(R) Platinum 8358 CPU @ 2.60GHz
+  WORD_SIZE: 64
+  LLVM: libLLVM-20.1.8 (ORCJIT, icelake-server)
+  GC: Built with stock GC
+Threads: 128 default, 1 interactive, 128 GC (on 128 virtual cores)
+Environment:
+  JULIA_NUM_THREADS = 128
+
+BLAS: LBTConfig([ILP64] libmkl_rt.so, [LP64] libmkl_rt.so)
+
+Status `~/swgo/GIT-Rep/stochastic_coarse_graining/src/Project.toml`
+  [052768ef] CUDA v6.6.0
+  [33e6dc65] MKL v0.9.1
+
+CUDA toolchain: 
+- runtime 12.9.0, artifact installation
+- driver 555.42.2 for CUDA 12.5
+- compiler 12.9.86, artifact installation
+
+CUDA libraries: 
+- cuBLAS: 12.9.1
+- cuSPARSE: 12.5.10
+- cuSOLVER: 11.7.5
+- cuFFT: 11.4.1
+- cuRAND: 10.3.10
+- CUPTI: 2025.2.1 (API 12.9.1)
+- NVML: 12.0.0+555.42.2
+
+Julia packages: 
+- CUDACore: 6.6.0
+- GPUArrays: 12.4.0
+- GPUCompiler: 2.32.0
+- KernelInterface: 0.4.7
+- CUDA_Driver_jll: 13.5.1+0
+- CUDA_Compiler_jll: 0.6.9+0
+- CUDA_Runtime_jll: 0.26.2+0
+- NVPTX_LLVM_Backend_jll: 23.1.2+5
+- KernelAbstractions: 0.10.9
+
+Toolchain:
+- Julia: 1.13.5
+- LLVM: 20.1.8
+
+4 devices:
+  0: NVIDIA A16 (sm_86, 14.646 GiB / 14.996 GiB available)
+     compiles to sm_86 / PTX 8.8
+  1: NVIDIA A16 (sm_86, 14.646 GiB / 14.996 GiB available)
+     compiles to sm_86 / PTX 8.8
+  2: NVIDIA A16 (sm_86, 14.646 GiB / 14.996 GiB available)
+     compiles to sm_86 / PTX 8.8
+  3: NVIDIA A16 (sm_86, 14.646 GiB / 14.996 GiB available)
+     compiles to sm_86 / PTX 8.8
+
+Python 3.14.6, Matplotlib 3.11.2

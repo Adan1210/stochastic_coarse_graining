@@ -1,4 +1,5 @@
 include("io.jl")
+include("walls.jl")
 readcsv(name) = table(joinpath(DATA,name*".csv"))
 const TIMES = collect(0:0.1:100)
 for (j,state) in enumerate(STATES)
@@ -13,6 +14,10 @@ for (j,state) in enumerate(STATES)
     a = readcsv("average_$state")
     @assert a[:,1]==raw[:,1]
     @assert all(isfinite,a) && minimum(a[:,2:3])>=0 && maximum(a[:,2:3])<=1
+    # bound, plateau, T, mean_TV_T, TV_of_means_T, TV_mean_T and the two step changes
+    l = readcsv("limit_$state")
+    @assert size(l)==(1,8) && l[3:4]==a[end,1:2] && l[6]==a[end,3]
+    @assert l[5]<=l[4]+1e-5 && l[7]<6e-4 && l[8]<4e-4   # convexity of the TV distance
 end
 haar = readcsv("haar")
 @assert size(haar)==(1001,7) && maximum(abs,haar[:,1]-TIMES)<1e-12
@@ -63,6 +68,15 @@ for n in EXACT_SIZES
     foreach(probcheck,eachcol(readcsv("stationary_N$n")[:,2:end]))
 end
 @assert sort(unique(readcsv("field_controls")[:,1]))==collect(CONTROL_SIZES)
+representatives = readcsv("domain_walls")
+@assert representatives[:,1]==reduce(vcat,[fill(n,n-1) for n in WALL_SIZES])
+neel = readcsv("size_dependence")[:,2]
+for n in WALL_SIZES
+    rows = representatives[representatives[:,1].==n,:]
+    @assert rows[:,2]==1:n-1 && sum(rows[:,3])==binomial(n,n÷2)
+    @assert issorted(rows[:,4],rev=true) && rows[end,4]<1e-9
+    @assert all(abs.(rows[:,5].-neel[findfirst(==(n),collect(EXACT_SIZES))]).<1e-12)
+end
 for name in ("Table_IV_Reflection.tex","size_table.tex")
     @assert filesize(joinpath(OUT,name))>100
 end
@@ -75,10 +89,11 @@ dims = readcsv("effective_dimensions")
 scaling = readcsv("haar_scaling")
 @assert vec(sqrt.(mean(readcsv("haar_replicas")[:,2:4],dims=1))) ≈ scaling[:,3]
 @assert all(abs.(scaling[:,3]-scaling[:,4]) .< 6 .* scaling[:,5])
-panels = ["fig01_block_decomposition","fig02_down","fig03_up","fig04_neel","fig05_ghz","fig06_w",
-          "fig07_neel_intra","fig08_ghz_inter","fig09_w_intra","fig10_central_column",
-          "fig11_entrywise_rmse","fig12_matrix_error","fig13_column_error",
-          "fig14a_neel","fig14b_ghz","fig14c_w","fig15a_neel","fig15b_ghz","fig15c_w"] .* ".pdf"
+# Names follow the manuscript numbering, as used by \includegraphics.
+panels = ["fig01_block_decomposition","fig02a_down","fig02b_up","fig02c_neel","fig02d_ghz","fig02e_w",
+          "fig03a_neel_intra","fig03b_ghz_inter","fig03c_w_intra","fig04a_neel","fig04b_ghz","fig04c_w",
+          "fig05_central_column","fig06_entrywise_rmse","fig07_matrix_error","fig08_column_error",
+          "fig09a_neel","fig09b_ghz","fig09c_w"] .* ".pdf"
 append!(panels,["W_reflection_symmetry_comparison.pdf","W_reflection_symmetry_loglog.pdf","stationary_TV_scaling.pdf"])
 ext = ["mc_scaling","reflection","ghz_bounds","effective_dimension","energy_vs_readout","transverse_control"]
 append!(ext,["central_column_N$n" for n in MC_SIZES],["entrywise_rmse_N$n" for n in MC_SIZES],

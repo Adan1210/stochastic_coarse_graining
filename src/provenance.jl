@@ -44,6 +44,33 @@ function results(io)
     end
     println(io,raw"""
 
+### Domain-wall representatives of the Néel state
+
+Uniform mixtures with zero magnetization and q domain walls, compared with the exact stationary readout of the Néel state. q=N/2 is the mean number of walls of the unrefined representative, and q=N-1 recovers the Néel readout exactly. [Julia code](src/walls.jl) · [Every q](gallery/data/domain_walls.csv).
+
+| N | q=N/2 | Unrefined (Table III) | q=N-1 |
+|---:|---:|---:|---:|""")
+    walls = data("domain_walls")
+    for n in unique(Int.(walls[:,1]))
+        r = walls[walls[:,1].==n,:]
+        @assert r[:,2]==1:n-1
+        @printf(io,"| %d | %.5f | %.5f | %.1e |\n",n,r[n÷2,4],r[1,5],r[end,4])
+    end
+    println(io,raw"""
+
+### Time averages · N=8, T=100
+
+Values at the end of the averaging window. The distance between the averaged distributions integrates the energy-basis phases exactly. The last two columns give the largest change of each diagnostic when the step is doubled from 0.01 to 0.02. [Julia code](src/small.jl).
+
+| State | Averaged distance (Fig. 9) | Averaged prediction to equilibrium (Fig. 4) | Infinite-time limit (Fig. 4) | Between averaged distributions | Step change (Fig. 9) | Step change (Fig. 4) |
+|:---|---:|---:|---:|---:|---:|---:|""")
+    for (state,label) in (("neel","Néel"),("ghz","GHZ"),("w","W"))
+        l = data("limit_$state")
+        @printf(io,"| [%s](gallery/data/limit_%s.csv) | %.5f | %.5f | %.5f | %.5f | %.2e | %.2e |\n",
+                label,state,l[4],l[6],l[2],l[5],l[7],l[8])
+    end
+    println(io,raw"""
+
 ### Haar control · N=8, t=1
 
 Each row summarizes 256 [independent replicas](gallery/data/haar_replicas.csv). The empirical RMS is the root mean of the squared errors stored for each K. The exact RMS follows from the Haar moments. The standard error uses the delta method. [Julia code](src/controls.jl) · [Full results](gallery/data/haar_scaling.csv).
@@ -57,7 +84,7 @@ Each row summarizes 256 [independent replicas](gallery/data/haar_replicas.csv). 
     chosen,mid,tv = mc("selection")
     checks = mc("half_steps")
     blocks = mc("blocks")
-    println(io,"\n### Central column · N=20, t=1\n")
+    println(io,"\n### Central column · N=20, t=1 (Figures 5 and 6)\n")
     @printf(io,"The %d trajectories form %d [disjoint pairs](gallery/data/montecarlo/N20/pairs.csv). The median TV is %.5g. [Pair %d](gallery/data/montecarlo/N20/selection.csv) joins inputs %d and %d, with TV %.5g. The largest entry of the [`empirical_rmse`](gallery/data/montecarlo/N20/column.csv) column is %.3g.\n\n",
             blocks[end,3],size(mc("pairs"),1),mid,chosen,2chosen-1,2chosen,tv,maximum(mc("column")[:,5]))
     @printf(io,"Repeating %d inputs with [two Chebyshev half steps](gallery/data/montecarlo/N20/half_steps.csv) changes the TV by at most %.3g. The largest normalization error over the [512 blocks](gallery/data/montecarlo/N20/blocks.csv) is %.3g. [Julia statistics](src/statistics.jl) · [LaTeX macros](gallery/paper_results.tex).\n",

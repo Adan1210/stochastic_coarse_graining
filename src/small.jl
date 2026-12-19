@@ -1,7 +1,9 @@
-# Exact N=8 dynamics (Figs. 2-9, 12-15) and the paper tables from the exact run.
+# Exact N=8 dynamics (manuscript Figs. 2-4 and 7-9), the paper tables from the exact run
+# and the domain-wall representatives of the Neel state.
 include("io.jl")
 include("controls.jl")
 include("tex.jl")
+include("walls.jl")
 
 function covariances(rng,d)
     X = randn(rng,ComplexF64,d,last(KS))
@@ -42,6 +44,17 @@ function small()
     R = A*abs2.(V)
     omega = R*abs2.(V'*B)
     limit = (R*R' ./ d')*weights
+    # Averages over [0,T] from the energy-basis phases, (1-exp(-iwT))/(iwT), with no time step.
+    T = 100.0
+    w = E .- E'
+    phases = cis.(-w.*(T/2)) .* sinc.(w.*(T/(2π)))
+    P = [V[g,:]'*V[g,:] for g in ids]
+    c = V'*B
+    S_T = [real(sum(phases.*P[l].*P[m]))/d[m] for l in 1:9, m in 1:9]
+    p_T = [real(sum(phases.*P[l].*(c[:,k]*c[:,k]'))) for l in 1:9, k in 1:5]
+    s_T = S_T*weights
+    foreach(probcheck,eachcol(p_T))
+    foreach(probcheck,eachcol(s_T))
     rng = Xoshiro(27112026)
     C = [covariances(rng,m) for m in d]
     times = collect(0:0.01:100)
@@ -102,10 +115,17 @@ function small()
         bound = (69/70,0.5,7/8)[j-2]
         plateau = sum(abs,limit[:,j]-omega[:,j])/2
         @assert maximum(a)<=bound+1e-10
-        @assert maximum(abs,a[1:2:end,:]-running(tv[1:2:end,:]))<6e-4
-        @assert maximum(abs,b[1:2:end,:]-distance(s[1:2:end,:,j]))<4e-4
+        # Largest change of each diagnostic when the step is doubled from 0.01 to 0.02.
+        step = (maximum(abs,a[1:2:end,:]-running(tv[1:2:end,:])),
+                maximum(abs,b[1:2:end,:]-distance(s[1:2:end,:,j])))
+        @assert step[1]<6e-4 && step[2]<4e-4
+        # Distance between the averaged distributions; the trapezoid rule must agree.
+        means = sum(abs,p_T[:,j]-s_T[:,j])/2
+        @assert times[end]==T && abs(means-sum(abs,running(p[:,:,j])[end,:]-running(s[:,:,j])[end,:])/2)<1e-5
+        @assert abs(b[end]-sum(abs,s_T[:,j]-omega[:,j])/2)<1e-5
         save("average_$state","T,mean_TV,TV_mean",hcat(times,a,b))
-        save("limit_$state","bound,plateau",[bound plateau])
+        save("limit_$state","bound,plateau,T,mean_TV_T,TV_of_means_T,TV_mean_T,step_change_mean_TV,step_change_TV_mean",
+             [bound plateau T a[end] means b[end] step...])
         header = join(["t";["$(v)$m" for v in ("p","s") for m in 0:8]],",")
         for (part,rows) in enumerate(Iterators.partition(eachindex(times),1001))
             name = @sprintf("readout_%s_%02d",state,part)
@@ -115,3 +135,4 @@ function small()
 end
 small()
 controls(ARGS[1])
+domain_walls(ARGS[1])
